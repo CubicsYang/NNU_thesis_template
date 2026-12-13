@@ -1,0 +1,385 @@
+%% =====================================================================
+%% nnuthesis.sty —— 南京师范大学学位论文（理工科学术学位）格式设置
+%%
+%% 依据《论文格式规范》（理工科学术学位使用）样张整理：
+%%   页面    A4；上下 2.54 cm，左右 3.17 cm；页眉 1.5 cm，页脚 1.75 cm
+%%   页眉    宋体五号居中，下加横线；页码宋体五号居中
+%%   正文    宋体小四号（西文 Times New Roman），两端对齐，首行缩进 2 字符，
+%%           行距固定 20 磅，段前段后 0 行
+%%   章标题  黑体小三号加粗居中，单倍行距，段前段后 1 行
+%%   节标题  黑体四号顶左，单倍行距，段前段后 0.5 行（如 1.1）
+%%   条标题  黑体小四号顶左，单倍行距，段前段后 0.5 行（如 1.1.1）
+%%   摘要等  黑体三号加粗居中，单倍行距，段前段后 1 行
+%%   图题    宋体五号居中，单倍行距，段前 0.5 行，段后 1 行
+%%   表题    宋体五号居中，单倍行距，段前 1 行，段后 0.5 行
+%%   参考文献、成果、致谢  宋体小四号（西文 Times New Roman），行距 20 磅
+%%   声明页  标题宋体二号加粗；正文宋体四号，行距 28 磅
+%%
+%% 说明：Word 中的“1 行”在默认文档网格下为 15.6 磅，下文用 \nnu@line 表示。
+%% 本文件只放格式；论文信息与内容请在 paper_main.tex 和 pages/ 中填写。
+%% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{nnuthesis}[2026/12/13 NNU thesis format]
+
+%%----------- 宏包 ----------- %%
+% fontset=none：不使用 ctex 自带字体，统一用下方指定的中易宋体 / 黑体
+% linespread=1：行距由下面的 \normalsize 精确给出（固定 20 磅）
+\RequirePackage[UTF8, fontset=none, linespread=1]{ctex}
+\RequirePackage{etoolbox}
+\RequirePackage{indentfirst}   % 标题后首段缩进
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
+\RequirePackage{titletoc}
+\RequirePackage{caption}
+\RequirePackage{enumitem}
+\RequirePackage{graphicx}
+\RequirePackage[final]{pdfpages}
+\RequirePackage{amsmath}
+\RequirePackage{amssymb}
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+\RequirePackage{multirow}
+% 参考文献：biblatex + biber，GB/T 7714-2015 顺序编码制
+\RequirePackage[backend=biber, style=gb7714-2015, defernumbers=true, gbmedium=false]{biblatex}
+
+%%----------- 页面设置 ----------- %%
+% 与样张一致：页眉文字顶端距纸边约 1.5 cm，页码底端距纸边约 1.87 cm
+\geometry{a4paper,
+  top=2.54cm, bottom=2.54cm, left=3.17cm, right=3.17cm,
+  headheight=15pt, headsep=0.53cm, footskip=0.6cm}
+
+%%----------- 字体设置 ----------- %%
+% 字体随项目放在 fonts/ 目录，保证 Overleaf 上与 Word 模板一致：
+%   必需：simsun.ttc（宋体）、simhei.ttf（黑体）
+%   可选：simkai.ttf（楷体，同时用作中文斜体）、simfang.ttf（仿宋）、
+%         times.ttf / timesbd.ttf / timesi.ttf / timesbi.ttf（Times New Roman）、
+%         arial.ttf / arialbd.ttf（Arial，黑体标题中的西文和数字）
+% 可选字体缺失时：Times New Roman、Arial 先找系统字体，再分别退回 TeX Gyre Termes、黑体；
+% 楷体、仿宋退回宋体
+\IfFileExists{fonts/times.ttf}{%
+  \setmainfont{times.ttf}[Path=fonts/, BoldFont=timesbd.ttf,
+    ItalicFont=timesi.ttf, BoldItalicFont=timesbi.ttf]}{%
+  \IfFontExistsTF{Times New Roman}
+    {\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}}
+\IfFileExists{fonts/arial.ttf}{%
+  \setsansfont{arial.ttf}[Path=fonts/, BoldFont=arialbd.ttf]}{%
+  \IfFontExistsTF{Arial}
+    {\setsansfont{Arial}}{\setsansfont{simhei.ttf}[Path=fonts/, AutoFakeBold=2.5]}}
+\IfFileExists{fonts/simkai.ttf}{%
+  \setCJKmainfont{simsun.ttc}[Path=fonts/, AutoFakeBold=2.5, ItalicFont=simkai.ttf]%
+  \setCJKfamilyfont{zhkai}{simkai.ttf}[Path=fonts/]}{%
+  \setCJKmainfont{simsun.ttc}[Path=fonts/, AutoFakeBold=2.5]%
+  \setCJKfamilyfont{zhkai}{simsun.ttc}[Path=fonts/]}
+\IfFileExists{fonts/simfang.ttf}{%
+  \setCJKmonofont{simfang.ttf}[Path=fonts/]%
+  \setCJKfamilyfont{zhfs}{simfang.ttf}[Path=fonts/]}{%
+  \setCJKmonofont{simsun.ttc}[Path=fonts/]%
+  \setCJKfamilyfont{zhfs}{simsun.ttc}[Path=fonts/]}
+\setCJKsansfont{simhei.ttf}[Path=fonts/, AutoFakeBold=2.5]
+\setCJKfamilyfont{zhsong}{simsun.ttc}[Path=fonts/, AutoFakeBold=2.5]
+\setCJKfamilyfont{zhhei}{simhei.ttf}[Path=fonts/, AutoFakeBold=2.5]
+\providecommand\songti{\CJKfamily{zhsong}}
+\providecommand\heiti{\CJKfamily{zhhei}}
+\providecommand\kaishu{\CJKfamily{zhkai}}
+\providecommand\fangsong{\CJKfamily{zhfs}}
+
+% 字号（1 磅 = 1 bp）。第二个参数为“单倍行距”时的行高，约为字号的 1.3 倍
+\newcommand\nnu@size[2]{\fontsize{#1}{#2}\selectfont}
+\newcommand\nnu@xiaoyi{\nnu@size{24bp}{31.2bp}}   % 小一
+\newcommand\nnu@erhao{\nnu@size{22bp}{28.6bp}}    % 二号
+\newcommand\nnu@sanhao{\nnu@size{16bp}{20.8bp}}   % 三号
+\newcommand\nnu@xiaosan{\nnu@size{15bp}{19.5bp}}  % 小三
+\newcommand\nnu@sihao{\nnu@size{14bp}{18.2bp}}    % 四号
+\newcommand\nnu@xiaosi{\nnu@size{12bp}{15.6bp}}   % 小四（单倍）
+\newcommand\nnu@wuhao{\nnu@size{10.5bp}{13.65bp}} % 五号（单倍）
+
+% 正文：小四号，固定行距 20 磅
+\renewcommand\normalsize{%
+  \@setfontsize\normalsize{12bp}{20bp}%
+  \abovedisplayskip 6bp \@plus 3bp \@minus 3bp
+  \abovedisplayshortskip \z@ \@plus 3bp
+  \belowdisplayshortskip 3bp \@plus 3bp \@minus 2bp
+  \belowdisplayskip \abovedisplayskip
+  \let\@listi\@listI}
+\normalsize
+\setlength{\parindent}{24bp}  % 首行缩进 2 字符
+\setlength{\parskip}{0pt}
+
+% Word 中的“1 行”
+\newlength\nnu@line
+\setlength\nnu@line{15.6bp}
+% 页首“段前 1 行”：扣除 \topskip，使标题位置与样张一致
+\newlength\nnu@topline
+\setlength\nnu@topline{\dimexpr\nnu@line-\topskip\relax}
+% 章标题“段后 1 行”：Word 固定行距下文字位置偏下，按样张实测补 6 磅
+\newlength\nnu@afterchapter
+\setlength\nnu@afterchapter{\dimexpr\nnu@line+6bp\relax}
+
+%%----------- 页眉页脚 ----------- %%
+% 章节页眉为“第1章  绪论”；摘要、目录等由 \nnuchapter 设置
+\fancypagestyle{nnu}{%
+  \fancyhf{}%
+  \fancyhead[C]{\songti\nnu@wuhao\leftmark}%
+  \fancyfoot[C]{\nnu@wuhao\thepage}%
+  \renewcommand\headrulewidth{0.05mm}%
+  \renewcommand\footrulewidth{0pt}%
+  \renewcommand\sectionmark[1]{\markboth{\thesection\quad ##1}{}}%
+}
+
+%%----------- 章节标题 ----------- %%
+% 本模板以 \section 作为“章”
+\setcounter{secnumdepth}{3}  % 四级标题不自动编号
+\renewcommand\thesection{第\arabic{section}章}
+\renewcommand\thesubsection{\arabic{section}.\arabic{subsection}}
+\renewcommand\thesubsubsection{\thesubsection.\arabic{subsubsection}}
+
+% 章：黑体小三号加粗居中，段前段后 1 行；每章另起一页
+\titleformat{\section}{\centering\sffamily\bfseries\nnu@xiaosan}{\thesection}{1em}{}
+\titlespacing{\section}{0pt}{0pt}{\nnu@afterchapter}
+\newcommand\sectionbreak{\clearpage\vspace*{\nnu@topline}}
+% 节：黑体四号顶左，段前段后 0.5 行
+\titleformat{\subsection}{\sffamily\bfseries\nnu@sihao}{\thesubsection}{0.5em}{}
+\titlespacing{\subsection}{0pt}{0.5\nnu@line}{0.5\nnu@line}
+% 条：黑体小四号顶左，段前段后 0.5 行
+\titleformat{\subsubsection}{\sffamily\bfseries\nnu@xiaosi}{\thesubsubsection}{0.5em}{}
+\titlespacing{\subsubsection}{0pt}{0.5\nnu@line}{0.5\nnu@line}
+% 四级标题 \paragraph{（1）……}：宋体小四号加粗，独占一行，首行缩进 2 字符，
+% 段前段后 0 行（与正文行距一致）；不自动编号，序号直接写在标题里
+\titleformat{\paragraph}[block]{\bfseries\normalsize}{}{0pt}{}
+\titlespacing{\paragraph}{24bp}{0pt}{0pt}
+
+% 不编号的“章”：摘要、Abstract、目录、附录、参考文献、成果、致谢
+%   \nnuchapter[页眉文字]{标题}   加入目录
+%   \nnuchapter*[页眉文字]{标题}  不加入目录
+% 黑体三号加粗居中，单倍行距，段前段后 1 行
+\NewDocumentCommand\nnuchapter{s o m}{%
+  \clearpage
+  \phantomsection
+  \IfBooleanF{#1}{\addcontentsline{toc}{section}{#3}}%
+  \IfValueTF{#2}{\markboth{#2}{#2}}{\markboth{#3}{#3}}%
+  \vspace*{\nnu@topline}%
+  {\centering\sffamily\bfseries\nnu@sanhao #3\par}%
+  \vspace{\nnu@afterchapter}%
+  \@afterheading
+}
+
+%%----------- 编号 ----------- %%
+\counterwithin{figure}{section}
+\counterwithin{table}{section}
+\counterwithin{equation}{section}
+\renewcommand\thefigure{\arabic{section}.\arabic{figure}}
+\renewcommand\thetable{\arabic{section}.\arabic{table}}
+\renewcommand\theequation{\arabic{section}.\arabic{equation}}
+
+%%----------- 图表 ----------- %%
+% 图题、表题：宋体五号居中，单倍行距；“图 2.1  标题”
+\DeclareCaptionFont{nnuwuhao}{\songti\nnu@wuhao}
+\captionsetup{font=nnuwuhao, labelsep=quad, justification=centering}
+% 图题在图下：与图之间 0.5 行，与后文之间 1 行（由 \intextsep 给出）
+\captionsetup[figure]{position=bottom, skip=0.5\nnu@line}
+% 表题在表上：与前文之间 1 行（由 \intextsep 给出），与表之间 0.5 行
+\captionsetup[table]{position=top, skip=0.5\nnu@line}
+\intextsep=\dimexpr\nnu@line\relax plus 2bp minus 2bp
+\textfloatsep=\dimexpr\nnu@line\relax plus 2bp minus 2bp
+\floatsep=\dimexpr\nnu@line\relax plus 2bp minus 2bp
+% 放宽浮动体版面比例，减少图表被推到章末；浮动页从页顶开始排
+\renewcommand\topfraction{0.9}
+\renewcommand\bottomfraction{0.8}
+\renewcommand\textfraction{0.1}
+\renewcommand\floatpagefraction{0.85}
+\setlength\@fptop{0pt}
+% 表格内容用五号字（与样张一致），建议使用 booktabs 三线表
+\AtBeginEnvironment{table}{\def\nnu@intable{}}
+\AtBeginEnvironment{table*}{\def\nnu@intable{}}
+\g@addto@macro\@floatboxreset{\ifdefined\nnu@intable\nnu@wuhao\fi}
+\renewcommand\arraystretch{1.45}
+
+%%----------- 目录 ----------- %%
+% 目录：章顶格，节缩进 2 字符，条缩进 4 字符；宋体小四号，行距 20 磅
+\titlecontents{section}[0pt]{\filright}
+  {\contentspush{\thecontentslabel\quad}}{}
+  {\titlerule*[4pt]{.}\contentspage}
+\titlecontents{subsection}[21bp]{\filright}
+  {\contentspush{\thecontentslabel\ }}{}
+  {\titlerule*[4pt]{.}\contentspage}
+\titlecontents{subsubsection}[42bp]{\filright}
+  {\contentspush{\thecontentslabel\ }}{}
+  {\titlerule*[4pt]{.}\contentspage}
+\titlecontents{figure}[0pt]{\filright}
+  {\contentspush{\figurename~\thecontentslabel\quad}}{}
+  {\titlerule*[4pt]{.}\contentspage}
+\titlecontents{table}[0pt]{\filright}
+  {\contentspush{\tablename~\thecontentslabel\quad}}{}
+  {\titlerule*[4pt]{.}\contentspage}
+\setcounter{tocdepth}{3}
+\renewcommand\contentsname{目录}
+\renewcommand\listfigurename{图目录}
+\renewcommand\listtablename{表目录}
+\renewcommand\tableofcontents{\nnuchapter*{\contentsname}\@starttoc{toc}}
+\renewcommand\listoffigures{\nnuchapter{\listfigurename}\@starttoc{lof}}
+\renewcommand\listoftables{\nnuchapter{\listtablename}\@starttoc{lot}}
+
+%%----------- 参考文献 ----------- %%
+% 引用：\upcite{key} 为上标引用（如样张），\cite{key} 为正文中非上标引用 [1]
+% 文献库：在主文件中用 \addbibresource 指定，\printbibliography[heading=nnu] 输出
+% 列表：宋体小四号（西文 Times New Roman），行距 20 磅，条目之间段前段后 0 行
+\defbibheading{nnu}[参考文献]{\nnuchapter{#1}}
+\setlength\bibitemsep{0pt}
+\setlength\bibparsep{0pt}
+\renewcommand*\bibfont{\normalsize}
+% 期刊论文已有 DOI 时不再显示 URL（避免重复的 doi.org 链接）；数据集、网页等保留 URL
+\AtEveryBibitem{%
+  \ifentrytype{article}{\iffieldundef{doi}{}{%
+    \clearfield{url}\clearfield{urlyear}\clearfield{urlmonth}\clearfield{urlday}}}{}}
+
+%%----------- 摘要 ----------- %%
+% 关键词：“关键词：”宋体小四号加粗，内容宋体小四号
+\newcommand\keywordsCN[1]{\par\vspace{\baselineskip}\noindent\textbf{关键词：}#1\par}
+\newcommand\keywordsEN[1]{\par\vspace{\baselineskip}\textbf{Key words:} #1\par}
+
+%%----------- 附录 ----------- %%
+% \nnuappendix{A}：标题“附录 A”，页眉“附录”，图表编号为 图A1、表A1、(A1)
+\newcommand\nnuappendix[1]{%
+  \nnuchapter[附录]{附录\ #1}%
+  \setcounter{figure}{0}\setcounter{table}{0}\setcounter{equation}{0}%
+  \renewcommand\thefigure{#1\arabic{figure}}%
+  \renewcommand\thetable{#1\arabic{table}}%
+  \renewcommand\theequation{#1\arabic{equation}}%
+}
+
+%%----------- 成果列表 ----------- %%
+% 宋体小四号（西文 Times New Roman），行距 20 磅，段前段后 0 行
+% 条目格式：作者（本人加粗）, 题名. \textbf{刊名}, 年, 卷(期): 页码 (收录类别)
+\newlist{nnupapers}{enumerate}{1}
+\setlist[nnupapers]{label=\arabic*., leftmargin=2em, labelsep=0.8em, align=left,
+  itemsep=0pt, topsep=0pt, parsep=0pt, partopsep=0pt}
+
+%%----------- 封面信息 ----------- %%
+\newcommand\nnu@degree{硕士}
+\newcommand\nnu@degreetype{academic}
+\newcommand\nnu@degreeprefix{}
+\newcommand\nnu@callnumber{}
+\newcommand\nnu@title{论文题目}
+\newcommand\nnu@author{}
+\newcommand\nnu@supervisor{}
+\newcommand\nnu@cosupervisor{}
+\newcommand\nnu@school{××××学院}
+\newcommand\nnu@firstdiscipline{}
+\newcommand\nnu@seconddiscipline{}
+\newcommand\nnu@professionalfield{}
+\newcommand\nnu@finishdate{20××年×月×日}
+\newcommand\nnu@defensedate{20××年×月×日}
+
+\newcommand\degree[1]{\renewcommand\nnu@degree{#1}}                 % 硕士 / 博士
+\newcommand\degreetype[1]{\renewcommand\nnu@degreetype{#1}}         % academic / professional
+\newcommand\degreeprefix[1]{\renewcommand\nnu@degreeprefix{#1}}     % 专业学位封面“××××硕士”的前缀
+\newcommand\callnumber[1]{\renewcommand\nnu@callnumber{#1}}
+\renewcommand\title[1]{\renewcommand\nnu@title{#1}}
+\renewcommand\author[1]{\renewcommand\nnu@author{#1}}
+\newcommand\supervisor[1]{\renewcommand\nnu@supervisor{#1}}
+\newcommand\cosupervisor[1]{\renewcommand\nnu@cosupervisor{#1}}
+\newcommand\school[1]{\renewcommand\nnu@school{#1}}
+\newcommand\firstdiscipline[1]{\renewcommand\nnu@firstdiscipline{#1}}
+\newcommand\seconddiscipline[1]{\renewcommand\nnu@seconddiscipline{#1}}
+\newcommand\professionalfield[1]{\renewcommand\nnu@professionalfield{#1}}
+\newcommand\finishdate[1]{\renewcommand\nnu@finishdate{#1}}
+\newcommand\defensedate[1]{\renewcommand\nnu@defensedate{#1}}
+
+%%----------- 封面 ----------- %%
+% 封面信息栏：标签宋体四号加粗、两端分散；内容居中、下划线
+% \nnu@spaced[字间距]{文字}：在每两个字之间插入指定间距
+\ExplSyntaxOn
+\seq_new:N \l__nnu_spaced_seq
+\NewDocumentCommand\nnu@spaced{ O{12bp} m }
+  {
+    \seq_set_split:Nne \l__nnu_spaced_seq { } {#2}
+    \seq_use:Nn \l__nnu_spaced_seq { \hspace{#1} }
+  }
+\ExplSyntaxOff
+\newcommand\nnu@coverline[2]{%
+  \makebox[84bp][s]{\nnu@spaced[\fill]{#1}}\hspace{9bp}：\hspace{10bp}%
+  \underline{\makebox[141bp]{#2}}\par}
+% 第二导师等附加行：无标签
+\newcommand\nnu@coverextra[1]{%
+  \hspace*{117bp}\underline{\makebox[141bp]{#1}}\par}
+
+\newcommand\makecover{%
+  \begin{titlepage}
+    \thispagestyle{empty}
+    \songti
+    \vspace*{-12bp}%
+    % 索取号：宋体四号
+    \noindent{\nnu@sihao 索取号：\underline{\makebox[110bp]{\nnu@callnumber}}}\par
+    \vspace{25bp}%
+    \begin{center}
+      \includegraphics[width=249bp]{figs/cover/nnu_name.png}\par
+      \vspace{6bp}%
+      % 学位类别：黑体小一号加粗居中
+      {\sffamily\bfseries\nnu@xiaoyi
+        \ifdefstring{\nnu@degreetype}{professional}{\nnu@degreeprefix}{}%
+        \nnu@spaced{\nnu@degree 学位论文}\par}
+      \vspace{14bp}%
+      \includegraphics[width=81bp]{figs/cover/nnu_logo.jpg}\par
+      \vspace{40bp}%
+      % 题目：黑体小一号加粗居中
+      {\sffamily\bfseries\nnu@size{24bp}{28bp}\nnu@title\par}
+      \vspace{30bp}%
+      % 信息栏：宋体四号加粗
+      {\bfseries\nnu@size{14bp}{31bp}%
+        \nnu@coverline{研究生}{\nnu@author}
+        \nnu@coverline{指导教师}{\nnu@supervisor}
+        \ifdefempty{\nnu@cosupervisor}{}{\nnu@coverextra{\nnu@cosupervisor}}
+        \nnu@coverline{培养单位}{\nnu@school}
+        \ifdefstring{\nnu@degreetype}{professional}{%
+          \nnu@coverline{专业学位领域}{\nnu@professionalfield}%
+        }{%
+          \nnu@coverline{一级学科}{\nnu@firstdiscipline}
+          \nnu@coverline{二级学科}{\nnu@seconddiscipline}%
+        }
+        \nnu@coverline{完成时间}{\nnu@finishdate}
+        \nnu@coverline{答辩时间}{\nnu@defensedate}}
+    \end{center}
+  \end{titlepage}
+}
+
+%%----------- 独创性声明与使用授权声明 ----------- %%
+% 标题宋体二号加粗，段前段后 0 行，单倍行距；正文宋体四号，行距 28 磅
+\newcommand\nnu@decltitle[1]{{\centering\songti\bfseries\nnu@erhao #1\par}}
+\newcommand\makedeclaration{%
+  \clearpage
+  \thispagestyle{empty}
+  \begingroup
+  \songti\nnu@size{14bp}{28bp}\setlength\parindent{28bp}%
+  \vspace*{-19bp}%
+  \nnu@decltitle{\nnu@spaced[3bp]{学位论文独创性声明}}
+  \vspace{5bp}%
+  本人郑重声明：所提交的学位论文是本人在导师指导下进行的研究工作和取得的研究成果。%
+  本论文中除引文外，所有实验、数据和有关材料均是真实的。%
+  本论文中除引文和致谢的内容外，不包含其他人或其它机构已经发表或撰写过的研究成果。%
+  其他同志对本研究所做的贡献均已在论文中作了声明并表示了谢意。\par
+  \vspace{56bp}%
+  \noindent\hspace{24bp}\makebox[218bp][l]{学位论文作者签名：}日\hspace{40bp}期：\par
+  \vspace{70bp}%
+  \nnu@decltitle{学位论文使用授权声明}
+  研究生在校攻读学位期间论文工作的知识产权单位属南京师范大学。%
+  学校有权保存本学位论文的电子和纸质文档，可以借阅或上网公布本学位论文的部分或全部内容，%
+  可以采用影印、复印等手段保存、汇编本学位论文。%
+  学校可以向国家有关机关或机构送交论文的电子和纸质文档，允许论文被查阅和借阅。\par
+  \vspace{56bp}%
+  \noindent\hspace{28bp}\makebox[224bp][l]{学位论文作者签名：}指导教师签名：\par
+  \vspace{12bp}%
+  {\nnu@wuhao\noindent\hspace{32bp}\makebox[225bp][l]{日\hspace{57bp}期：}%
+    日\hspace{42bp}期：\par}
+  \endgroup
+  \clearpage
+}
+
+%%----------- 交叉引用 ----------- %%
+\RequirePackage[hidelinks]{hyperref}
+\pdfstringdefDisableCommands{\def\quad{}\def\ {}}
+\renewcommand\figureautorefname{图}
+\renewcommand\tableautorefname{表}
+\renewcommand\equationautorefname{式}
+
+\endinput

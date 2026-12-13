@@ -2,14 +2,15 @@
 
 \section{绪论}
 \subsection{简单介绍}
-\subsubsection{插入表格}
+\subsubsection{文字与段落}
 需要分段的文字换行两次就可以分隔开了，\LaTeX 会帮助你整理格式。
 
 你看如果这样就能分三段了，如果需要加粗可以选中要\textbf{加粗的字}，按ctrl+b快捷加粗。下划线则需要自己键入指令：\underline{下划线}。
-\paragraph{使用四级标题}
+\paragraph{（1）使用四级标题}
+四级标题宋体小四号加粗、独占一行、首行缩进 2 字符，不自动编号，序号直接写在标题里，如“（1）”“（2）”。
 
-\subsubsection{插入表格}
-可以直接通过将图片粘贴到这里，选择上传到的文件夹，修改图片名称即可。可以直接拖拽文件到文件夹，点确定就行了，图片都会在云端存储，不用担心，也可以跨项目上传。在文中引用图片使用\ref{fig:exm}命令即可。
+\subsubsection{插入图片}
+可以直接通过将图片粘贴到这里，选择上传到的文件夹，修改图片名称即可。可以直接拖拽文件到文件夹，点确定就行了，图片都会在云端存储，不用担心，也可以跨项目上传。在文中引用图片使用\verb|\ref{fig:exm}|命令即可，如图~\ref{fig:exm}。
 \begin{figure}[h]
     \centering
     \includegraphics[width=0.3\linewidth]{figs/image.png}
@@ -17,7 +18,7 @@
     \label{fig:exm}
 \end{figure}
 
-\subsubsection{插入图表}如表\ref{tab:example}所示，表格也可以去在线生成，或者复制Excel里的格式扔给gpt啥的生成\LaTeX 代码就行。
+\subsubsection{插入表格}如表\ref{tab:example}所示，表格也可以去在线生成，或者复制Excel里的格式扔给gpt啥的生成\LaTeX 代码就行。
 
 \begin{table}[h]
 \centering
@@ -50,9 +51,8 @@
 
 关于正文中如果想要插入公式的话需要dollar符号包裹，比如$ conv\ 3 \times 3$，也可以用\( \)，空格通常需要以$\ $形式出现。
 
-\subsubsection{参考文献}需要去找文献的bibtex格式，把复制到paper.bib这个文件里面，然后在文中\cite{nussbaumer1982fast}即可，默认的引用就是上引，不需要再修改了。后面的参考文献也会自动生成。
+\subsubsection{参考文献}需要去找文献的bibtex格式，把复制到paper.bib这个文件里面，然后在文中引用即可：\verb|\upcite{...}| 为上标引用\upcite{nussbaumer1982fast}，\verb|\cite{...}| 为正文中的非上标引用，如文献~\cite{nussbaumer1982fast}。参考文献按 GB/T 7714-2015 顺序编码制自动生成，编译方式为 XeLaTeX + Biber。
 
 \subsubsection{小标题不会自动换行}ctrl+s或者ctrl+enter进行编译，有问题就多编译几次，右边会生成pdf的预览，随时关注生成的效果。
 
 
-\newpage%分页指令

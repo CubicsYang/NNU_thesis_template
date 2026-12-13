@@ -1,12 +1,18 @@
 %在读期间发表的学术论文及研究成果
 
-\clearpage
-\phantomsection
-\addcontentsline{toc}{section}{在读期间发表的学术论文及研究成果}
-\fancyhead[C]{在读期间发表的学术论文及研究成果}
-{\centering\section*{在读期间发表的学术论文及研究成果}}
-\begin{enumerate}
-    \item 写自己的研究成果，一个研究成果一个item
-    \item 反正我没发
-\end{enumerate}
-\newpage
+\nnuchapter{在读期间发表的学术论文及研究成果}
+
+% 格式：宋体小四号（英文 Times New Roman 小四号），行距固定 20 磅，段前段后 0 行
+% 条目：作者（本人加粗）, 题名. \textbf{刊名}, 年, 卷(期): 页码 (收录类别)
+\newcommand{\me}{\textbf{Z. San}}  % 本人姓名，加粗
+
+\subsection*{第一作者发表的学术论文}
+\begin{nnupapers}
+  \item \me, S. Li and W. Wang, Title of the first paper. \textbf{Journal Name}, 2025, 12(3): 100-120 (SCI, 中科院1区, TOP)
+  \item \me{} and S. Li, Title of the second paper. \textbf{Another Journal}, 2024, 56: 105635 (SSCI)
+\end{nnupapers}
+
+\subsection*{其他作者发表的学术论文}
+\begin{nnupapers}
+  \item S. Li, \me{} and W. Wang, Title of a co-authored paper. \textbf{Journal Name}, 2025, 8(1): 1-10 (SCI, 中科院2区)
+\end{nnupapers}

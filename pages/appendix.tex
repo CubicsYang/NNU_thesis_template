@@ -1,11 +1,19 @@
 %附录(如有)
 
-\clearpage
-\phantomsection
-\addcontentsline{toc}{section}{附录\hspace{0.5em}A}
-\fancyhead[C]{\zihao{5} 附录}
-{\centering\section*{附录\hspace{0.5em}A}}
+\nnuappendix{A}   % 标题“附录 A”，图表编号为 图A1、表A1
 
-在这里写附录
+在这里写附录。
 
-\newpage
+\begin{table}[h]
+\centering
+\caption{附录中的示例表格}
+\label{tab:appendix}
+\begin{tabular}{ccc}
+\toprule
+参数 & 典型值 & 单位 \\
+\midrule
+阈值电流 & 18 & mA \\
+工作电压 & 2.2 & V \\
+\bottomrule
+\end{tabular}
+\end{table}
